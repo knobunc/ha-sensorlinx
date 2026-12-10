@@ -66,11 +66,15 @@ class SensorLinxBaseEntity(CoordinatorEntity[SensorLinxCoordinator]):
             building = self.coordinator.data[self._building_id]["building"]
         except KeyError:
             return None
+        # The API returns firmVer as a number (e.g. 1.32); the device registry
+        # requires strings.
+        firm_ver = device.get("firmVer")
+        model = device.get("deviceType")
         return DeviceInfo(
             identifiers={(DOMAIN, self._sync_code)},
-            name=device.get("name") or self._sync_code,
-            model=device.get("deviceType"),
-            sw_version=device.get("firmVer"),
+            name=str(device.get("name") or self._sync_code),
+            model=str(model) if model is not None else None,
+            sw_version=str(firm_ver) if firm_ver is not None else None,
             manufacturer=MANUFACTURER,
             suggested_area=building.get("name"),
         )

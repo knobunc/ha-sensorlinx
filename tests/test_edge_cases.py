@@ -286,3 +286,30 @@ async def test_migrate_entry_no_op_for_version_1(hass, mock_sensorlinx):
     )
     entry.add_to_hass(hass)
     assert await async_migrate_entry(hass, entry) is True
+
+
+async def test_numeric_firmware_version_coerced_to_string(
+    hass, mock_sensorlinx, enable_custom_integrations
+):
+    """The API returns firmVer as a float; the device registry requires a string."""
+    from homeassistant.helpers import device_registry as dr
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from .conftest import CONF_DATA
+
+    _, client = mock_sensorlinx
+    client.get_devices.return_value = [
+        {**FAKE_DEVICES[0], "firmVer": 1.32},
+        *FAKE_DEVICES[1:],
+    ]
+    entry = MockConfigEntry(domain="sensorlinx", data=CONF_DATA, entry_id="fw_test")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    sync_code = FAKE_DEVICES[0]["syncCode"]
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        ("sensorlinx", sync_code), entry.entry_id
+    )
+    assert device is not None
+    assert device.sw_version == "1.32"
