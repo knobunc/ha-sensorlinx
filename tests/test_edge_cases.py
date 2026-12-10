@@ -308,8 +308,11 @@ async def test_numeric_firmware_version_coerced_to_string(
     await hass.async_block_till_done()
 
     sync_code = FAKE_DEVICES[0]["syncCode"]
-    device = dr.async_get(hass).async_get_device_by_identifier(
-        ("sensorlinx", sync_code), entry.entry_id
-    )
-    assert device is not None
+    devices = [
+        d
+        for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+        if ("sensorlinx", sync_code) in d.identifiers
+    ]
+    assert len(devices) == 1
+    device = devices[0]
     assert device.sw_version == "1.32"
