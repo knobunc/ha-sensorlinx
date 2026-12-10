@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.11.4] - 2026-12-10
 
 ### Fixed
 - **Device sometimes created without a name or area** — the weather entity registered the controller with identifiers only. Platforms set up concurrently, so when weather happened to register first the device was named after the config entry and never received its building area (`suggested_area` only applies on creation). Weather now registers the same full device details as every other entity.
