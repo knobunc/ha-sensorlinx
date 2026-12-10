@@ -11,7 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.12"]
+        # Current Home Assistant requires Python >= 3.14.2; older Pythons
+        # silently resolve to a years-old Home Assistant.
+        python-version: ["3.14"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -19,10 +21,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Upgrade pip
         run: pip install --upgrade pip
-      - name: Install HA test framework
-        run: pip install pytest-homeassistant-custom-component>=0.13 ruff>=0.4
-      - name: Install integration dependencies
-        run: pip install pysensorlinx>=0.1.9
+      - name: Install test dependencies
+        run: pip install -r requirements_test.txt
       - name: Run tests
         run: pytest
 
@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install ruff
-        run: pip install ruff>=0.4
+        run: pip install "ruff>=0.4"
       - name: Run ruff check
         run: ruff check .
       - name: Run ruff format

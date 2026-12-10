@@ -131,10 +131,19 @@ CONF_DATA = {
 }
 
 
+def get_device(hass, sync_code: str) -> dr.DeviceEntry | None:
+    """Return the HA device registry entry for a SensorLinx sync_code, if any."""
+    dev_reg = dr.async_get(hass)
+    for entry in hass.config_entries.async_entries("sensorlinx"):
+        for device in dr.async_entries_for_config_entry(dev_reg, entry.entry_id):
+            if ("sensorlinx", sync_code) in device.identifiers:
+                return device
+    return None
+
+
 def ha_device_id(hass, sync_code: str) -> str:
     """Return the HA device registry ID for a SensorLinx sync_code."""
-    dev_reg = dr.async_get(hass)
-    device = dev_reg.async_get_device({("sensorlinx", sync_code)})
+    device = get_device(hass, sync_code)
     assert device is not None, f"No HA device found for sync_code={sync_code}"
     return device.id
 

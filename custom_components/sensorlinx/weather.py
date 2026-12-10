@@ -24,6 +24,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import SensorLinxCoordinator
+from .entity import build_device_info
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -122,15 +123,7 @@ class SensorLinxWeather(CoordinatorEntity[SensorLinxCoordinator], WeatherEntity)
 
     @property
     def device_info(self) -> DeviceInfo | None:
-        try:
-            self.coordinator.data[self._building_id]["devices"][self._sync_code][
-                "device"
-            ]
-        except KeyError:
-            return None
-        return DeviceInfo(
-            identifiers={(DOMAIN, self._sync_code)},
-        )
+        return build_device_info(self.coordinator, self._building_id, self._sync_code)
 
     def _weather(self) -> dict[str, Any] | None:
         try:
