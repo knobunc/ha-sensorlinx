@@ -16,18 +16,18 @@ from .conftest import CONF_DATA, FAKE_DEVICES
 
 async def test_all_numbers_created(hass, setup_integration):
     expected = [
-        "number.eco_controller_dhw_target_temperature",
-        "number.eco_controller_dhw_differential",
-        "number.eco_controller_min_tank_temperature",
-        "number.eco_controller_max_tank_temperature",
-        "number.eco_controller_heat_differential",
-        "number.eco_controller_wwsd_temperature",
-        "number.eco_controller_outdoor_reset_temperature",
-        "number.eco_controller_cold_min_tank_temperature",
-        "number.eco_controller_cold_max_tank_temperature",
-        "number.eco_controller_cold_differential",
-        "number.eco_controller_cwsd_temperature",
-        "number.eco_controller_cold_outdoor_reset_temperature",
+        "number.home_eco_controller_dhw_target_temperature",
+        "number.home_eco_controller_dhw_differential",
+        "number.home_eco_controller_min_tank_temperature",
+        "number.home_eco_controller_max_tank_temperature",
+        "number.home_eco_controller_heat_differential",
+        "number.home_eco_controller_wwsd_temperature",
+        "number.home_eco_controller_outdoor_reset_temperature",
+        "number.home_eco_controller_cold_min_tank_temperature",
+        "number.home_eco_controller_cold_max_tank_temperature",
+        "number.home_eco_controller_cold_differential",
+        "number.home_eco_controller_cwsd_temperature",
+        "number.home_eco_controller_cold_outdoor_reset_temperature",
     ]
     for entity_id in expected:
         state = hass.states.get(entity_id)
@@ -47,73 +47,73 @@ async def test_all_numbers_created(hass, setup_integration):
 
 async def test_dhw_target_temp_value(hass, setup_integration):
     """120°F → ~49°C."""
-    state = hass.states.get("number.eco_controller_dhw_target_temperature")
+    state = hass.states.get("number.home_eco_controller_dhw_target_temperature")
     assert float(state.state) == pytest.approx(49, abs=1)
 
 
 async def test_dhw_differential_value(hass, setup_integration):
     """Delta — raw °F, no conversion."""
-    state = hass.states.get("number.eco_controller_dhw_differential")
+    state = hass.states.get("number.home_eco_controller_dhw_differential")
     assert float(state.state) == pytest.approx(3.0)
 
 
 async def test_min_tank_temp_value(hass, setup_integration):
     """90°F → ~32°C."""
-    state = hass.states.get("number.eco_controller_min_tank_temperature")
+    state = hass.states.get("number.home_eco_controller_min_tank_temperature")
     assert float(state.state) == pytest.approx(32, abs=1)
 
 
 async def test_max_tank_temp_value(hass, setup_integration):
     """105°F → ~41°C."""
-    state = hass.states.get("number.eco_controller_max_tank_temperature")
+    state = hass.states.get("number.home_eco_controller_max_tank_temperature")
     assert float(state.state) == pytest.approx(41, abs=1)
 
 
 async def test_heat_differential_value(hass, setup_integration):
     """Delta — raw °F, no conversion."""
-    state = hass.states.get("number.eco_controller_heat_differential")
+    state = hass.states.get("number.home_eco_controller_heat_differential")
     assert float(state.state) == pytest.approx(3.0)
 
 
 async def test_wwsd_temp_value(hass, setup_integration):
     """80°F → ~27°C."""
-    state = hass.states.get("number.eco_controller_wwsd_temperature")
+    state = hass.states.get("number.home_eco_controller_wwsd_temperature")
     assert float(state.state) == pytest.approx(27, abs=1)
 
 
 async def test_outdoor_reset_value(hass, setup_integration):
     """45°F → ~7°C."""
-    state = hass.states.get("number.eco_controller_outdoor_reset_temperature")
+    state = hass.states.get("number.home_eco_controller_outdoor_reset_temperature")
     assert float(state.state) == pytest.approx(7, abs=1)
 
 
 async def test_cold_min_tank_temp_value(hass, setup_integration):
     """45°F → ~7°C."""
-    state = hass.states.get("number.eco_controller_cold_min_tank_temperature")
+    state = hass.states.get("number.home_eco_controller_cold_min_tank_temperature")
     assert float(state.state) == pytest.approx(7, abs=1)
 
 
 async def test_cold_max_tank_temp_value(hass, setup_integration):
     """60°F → ~16°C."""
-    state = hass.states.get("number.eco_controller_cold_max_tank_temperature")
+    state = hass.states.get("number.home_eco_controller_cold_max_tank_temperature")
     assert float(state.state) == pytest.approx(16, abs=1)
 
 
 async def test_cold_differential_value(hass, setup_integration):
     """Delta — raw °F, no conversion."""
-    state = hass.states.get("number.eco_controller_cold_differential")
+    state = hass.states.get("number.home_eco_controller_cold_differential")
     assert float(state.state) == pytest.approx(8.0)
 
 
 async def test_cwsd_temp_value(hass, setup_integration):
     """75°F → ~24°C."""
-    state = hass.states.get("number.eco_controller_cwsd_temperature")
+    state = hass.states.get("number.home_eco_controller_cwsd_temperature")
     assert float(state.state) == pytest.approx(24, abs=1)
 
 
 async def test_cold_outdoor_reset_value(hass, setup_integration):
     """90°F → ~32°C."""
-    state = hass.states.get("number.eco_controller_cold_outdoor_reset_temperature")
+    state = hass.states.get("number.home_eco_controller_cold_outdoor_reset_temperature")
     assert float(state.state) == pytest.approx(32, abs=1)
 
 
@@ -132,7 +132,10 @@ async def test_wwsd_temp_returns_unknown_at_sentinel(
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("number.eco_controller_wwsd_temperature").state == "unknown"
+    assert (
+        hass.states.get("number.home_eco_controller_wwsd_temperature").state
+        == "unknown"
+    )
 
 
 async def test_outdoor_reset_returns_unknown_at_sentinel(
@@ -146,7 +149,7 @@ async def test_outdoor_reset_returns_unknown_at_sentinel(
     await hass.async_block_till_done()
 
     assert (
-        hass.states.get("number.eco_controller_outdoor_reset_temperature").state
+        hass.states.get("number.home_eco_controller_outdoor_reset_temperature").state
         == "unknown"
     )
 
@@ -161,7 +164,10 @@ async def test_cwsd_temp_returns_unknown_at_sentinel(
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("number.eco_controller_cwsd_temperature").state == "unknown"
+    assert (
+        hass.states.get("number.home_eco_controller_cwsd_temperature").state
+        == "unknown"
+    )
 
 
 async def test_cold_outdoor_reset_returns_unknown_at_sentinel(
@@ -175,7 +181,9 @@ async def test_cold_outdoor_reset_returns_unknown_at_sentinel(
     await hass.async_block_till_done()
 
     assert (
-        hass.states.get("number.eco_controller_cold_outdoor_reset_temperature").state
+        hass.states.get(
+            "number.home_eco_controller_cold_outdoor_reset_temperature"
+        ).state
         == "unknown"
     )
 
@@ -192,7 +200,10 @@ async def test_set_dhw_target_temp(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "number",
         "set_value",
-        {"entity_id": "number.eco_controller_dhw_target_temperature", "value": 54.4},
+        {
+            "entity_id": "number.home_eco_controller_dhw_target_temperature",
+            "value": 54.4,
+        },
         blocking=True,
     )
 
@@ -209,7 +220,7 @@ async def test_set_min_tank_temp(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "number",
         "set_value",
-        {"entity_id": "number.eco_controller_min_tank_temperature", "value": 37.8},
+        {"entity_id": "number.home_eco_controller_min_tank_temperature", "value": 37.8},
         blocking=True,
     )
 
@@ -229,7 +240,7 @@ async def test_set_heat_differential(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "number",
         "set_value",
-        {"entity_id": "number.eco_controller_heat_differential", "value": 5},
+        {"entity_id": "number.home_eco_controller_heat_differential", "value": 5},
         blocking=True,
     )
 
@@ -244,7 +255,7 @@ async def test_set_cold_differential(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "number",
         "set_value",
-        {"entity_id": "number.eco_controller_cold_differential", "value": 10},
+        {"entity_id": "number.home_eco_controller_cold_differential", "value": 10},
         blocking=True,
     )
 
@@ -262,9 +273,9 @@ async def test_number_entity_category_is_config(hass, setup_integration):
     ent_reg = er.async_get(hass)
 
     for entity_id in [
-        "number.eco_controller_dhw_target_temperature",
-        "number.eco_controller_heat_differential",
-        "number.eco_controller_min_tank_temperature",
+        "number.home_eco_controller_dhw_target_temperature",
+        "number.home_eco_controller_heat_differential",
+        "number.home_eco_controller_min_tank_temperature",
     ]:
         entry = ent_reg.async_get(entity_id)
         assert entry is not None, f"{entity_id} not found"
@@ -278,14 +289,14 @@ async def test_number_entity_category_is_config(hass, setup_integration):
 
 async def test_dhw_target_temp_min_max(hass, setup_integration):
     """min=33°F → ~0.6°C, max=180°F → ~82.2°C (HA rounds to step)."""
-    state = hass.states.get("number.eco_controller_dhw_target_temperature")
+    state = hass.states.get("number.home_eco_controller_dhw_target_temperature")
     assert state.attributes["min"] == pytest.approx(0.6, abs=1.0)
     assert state.attributes["max"] == pytest.approx(82.2, abs=1.0)
 
 
 async def test_cold_differential_min_max(hass, setup_integration):
     """Delta — raw °F, no conversion."""
-    state = hass.states.get("number.eco_controller_cold_differential")
+    state = hass.states.get("number.home_eco_controller_cold_differential")
     assert state.attributes["min"] == pytest.approx(2)
     assert state.attributes["max"] == pytest.approx(100)
 
@@ -327,7 +338,7 @@ async def test_number_not_created_when_key_absent(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get("number.eco_controller_dhw_target_temperature") is None
+    assert hass.states.get("number.home_eco_controller_dhw_target_temperature") is None
 
 
 # ---------------------------------------------------------------------------
@@ -344,5 +355,5 @@ async def test_number_updates_on_refresh(hass, setup_integration, mock_sensorlin
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    state = hass.states.get("number.eco_controller_dhw_target_temperature")
+    state = hass.states.get("number.home_eco_controller_dhw_target_temperature")
     assert float(state.state) == pytest.approx(60, abs=1)

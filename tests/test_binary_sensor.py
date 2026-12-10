@@ -11,7 +11,7 @@ from .conftest import FAKE_DEVICES
 
 
 async def test_connected_sensor_on(hass, setup_integration):
-    state = hass.states.get("binary_sensor.eco_controller_connected")
+    state = hass.states.get("binary_sensor.home_eco_controller_connected")
     assert state is not None
     assert state.state == "on"
 
@@ -19,7 +19,7 @@ async def test_connected_sensor_on(hass, setup_integration):
 async def test_connected_sensor_is_diagnostic(hass, setup_integration):
     """Connected sensor is classified as DIAGNOSTIC (appears in device Diagnostic section)."""
     ent_reg = er.async_get(hass)
-    entry = ent_reg.async_get("binary_sensor.eco_controller_connected")
+    entry = ent_reg.async_get("binary_sensor.home_eco_controller_connected")
     assert entry is not None
     assert entry.entity_category == EntityCategory.DIAGNOSTIC
 
@@ -32,7 +32,7 @@ async def test_connected_sensor_off(hass, setup_integration, mock_sensorlinx):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("binary_sensor.eco_controller_connected").state == "off"
+    assert hass.states.get("binary_sensor.home_eco_controller_connected").state == "off"
 
 
 async def test_connected_sensor_none_value(hass, setup_integration, mock_sensorlinx):
@@ -44,7 +44,10 @@ async def test_connected_sensor_none_value(hass, setup_integration, mock_sensorl
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("binary_sensor.eco_controller_connected").state == "unknown"
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_connected").state
+        == "unknown"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -53,8 +56,12 @@ async def test_connected_sensor_none_value(hass, setup_integration, mock_sensorl
 
 
 async def test_demand_active_sensors(hass, setup_integration):
-    assert hass.states.get("binary_sensor.eco_controller_heat_demand").state == "on"
-    assert hass.states.get("binary_sensor.eco_controller_cool_demand").state == "off"
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_heat_demand").state == "on"
+    )
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_cool_demand").state == "off"
+    )
 
 
 async def test_demand_sensors_update(hass, setup_integration, mock_sensorlinx):
@@ -73,8 +80,12 @@ async def test_demand_sensors_update(hass, setup_integration, mock_sensorlinx):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("binary_sensor.eco_controller_heat_demand").state == "off"
-    assert hass.states.get("binary_sensor.eco_controller_cool_demand").state == "on"
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_heat_demand").state == "off"
+    )
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_cool_demand").state == "on"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -84,18 +95,20 @@ async def test_demand_sensors_update(hass, setup_integration, mock_sensorlinx):
 
 async def test_stage_sensors_created_for_enabled_stages(hass, setup_integration):
     """Only enabled stages get binary sensor entities."""
-    assert hass.states.get("binary_sensor.eco_controller_stage_1") is not None
-    assert hass.states.get("binary_sensor.eco_controller_stage_2") is not None
-    assert hass.states.get("binary_sensor.eco_controller_stage_3") is None  # disabled
+    assert hass.states.get("binary_sensor.home_eco_controller_stage_1") is not None
+    assert hass.states.get("binary_sensor.home_eco_controller_stage_2") is not None
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_stage_3") is None
+    )  # disabled
 
 
 async def test_stage_sensor_state(hass, setup_integration):
-    assert hass.states.get("binary_sensor.eco_controller_stage_1").state == "on"
-    assert hass.states.get("binary_sensor.eco_controller_stage_2").state == "off"
+    assert hass.states.get("binary_sensor.home_eco_controller_stage_1").state == "on"
+    assert hass.states.get("binary_sensor.home_eco_controller_stage_2").state == "off"
 
 
 async def test_stage_sensor_run_time_attribute(hass, setup_integration):
-    state = hass.states.get("binary_sensor.eco_controller_stage_1")
+    state = hass.states.get("binary_sensor.home_eco_controller_stage_1")
     assert state.attributes.get("run_time") == "2h 15m"
 
 
@@ -125,8 +138,8 @@ async def test_stage_sensors_update(hass, setup_integration, mock_sensorlinx):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("binary_sensor.eco_controller_stage_1").state == "off"
-    assert hass.states.get("binary_sensor.eco_controller_stage_2").state == "on"
+    assert hass.states.get("binary_sensor.home_eco_controller_stage_1").state == "off"
+    assert hass.states.get("binary_sensor.home_eco_controller_stage_2").state == "on"
 
 
 # ---------------------------------------------------------------------------
@@ -135,15 +148,17 @@ async def test_stage_sensors_update(hass, setup_integration, mock_sensorlinx):
 
 
 async def test_backup_sensor_created_when_enabled(hass, setup_integration):
-    assert hass.states.get("binary_sensor.eco_controller_backup_heat") is not None
+    assert hass.states.get("binary_sensor.home_eco_controller_backup_heat") is not None
 
 
 async def test_backup_sensor_state(hass, setup_integration):
-    assert hass.states.get("binary_sensor.eco_controller_backup_heat").state == "off"
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_backup_heat").state == "off"
+    )
 
 
 async def test_backup_sensor_run_time_attribute(hass, setup_integration):
-    state = hass.states.get("binary_sensor.eco_controller_backup_heat")
+    state = hass.states.get("binary_sensor.home_eco_controller_backup_heat")
     assert state.attributes.get("run_time") == "0m"
 
 
@@ -168,7 +183,7 @@ async def test_backup_sensor_not_created_when_disabled(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get("binary_sensor.eco_controller_backup_heat") is None
+    assert hass.states.get("binary_sensor.home_eco_controller_backup_heat") is None
 
 
 # ---------------------------------------------------------------------------
@@ -177,13 +192,15 @@ async def test_backup_sensor_not_created_when_disabled(
 
 
 async def test_pump_sensors_created(hass, setup_integration):
-    assert hass.states.get("binary_sensor.eco_controller_supply_pump") is not None
-    assert hass.states.get("binary_sensor.eco_controller_load_pump") is not None
+    assert hass.states.get("binary_sensor.home_eco_controller_supply_pump") is not None
+    assert hass.states.get("binary_sensor.home_eco_controller_load_pump") is not None
 
 
 async def test_pump_sensor_states(hass, setup_integration):
-    assert hass.states.get("binary_sensor.eco_controller_supply_pump").state == "on"
-    assert hass.states.get("binary_sensor.eco_controller_load_pump").state == "off"
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_supply_pump").state == "on"
+    )
+    assert hass.states.get("binary_sensor.home_eco_controller_load_pump").state == "off"
 
 
 # ---------------------------------------------------------------------------
@@ -192,12 +209,15 @@ async def test_pump_sensor_states(hass, setup_integration):
 
 
 async def test_reversing_valve_sensor_created(hass, setup_integration):
-    assert hass.states.get("binary_sensor.eco_controller_reversing_valve") is not None
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_reversing_valve") is not None
+    )
 
 
 async def test_reversing_valve_state(hass, setup_integration):
     assert (
-        hass.states.get("binary_sensor.eco_controller_reversing_valve").state == "off"
+        hass.states.get("binary_sensor.home_eco_controller_reversing_valve").state
+        == "off"
     )
 
 
@@ -218,7 +238,7 @@ async def test_reversing_valve_not_created_when_absent(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get("binary_sensor.eco_controller_reversing_valve") is None
+    assert hass.states.get("binary_sensor.home_eco_controller_reversing_valve") is None
 
 
 # ---------------------------------------------------------------------------
@@ -229,22 +249,22 @@ async def test_reversing_valve_not_created_when_absent(
 
 async def test_wsd_sensors_created(hass, setup_integration):
     assert (
-        hass.states.get("binary_sensor.eco_controller_warm_weather_shutdown")
+        hass.states.get("binary_sensor.home_eco_controller_warm_weather_shutdown")
         is not None
     )
     assert (
-        hass.states.get("binary_sensor.eco_controller_cold_weather_shutdown")
+        hass.states.get("binary_sensor.home_eco_controller_cold_weather_shutdown")
         is not None
     )
 
 
 async def test_wsd_sensors_off_by_default(hass, setup_integration):
     assert (
-        hass.states.get("binary_sensor.eco_controller_warm_weather_shutdown").state
+        hass.states.get("binary_sensor.home_eco_controller_warm_weather_shutdown").state
         == "off"
     )
     assert (
-        hass.states.get("binary_sensor.eco_controller_cold_weather_shutdown").state
+        hass.states.get("binary_sensor.home_eco_controller_cold_weather_shutdown").state
         == "off"
     )
 
@@ -386,11 +406,11 @@ async def test_wsd_sensor_activates(hass, setup_integration, mock_sensorlinx):
     await hass.async_block_till_done()
 
     assert (
-        hass.states.get("binary_sensor.eco_controller_warm_weather_shutdown").state
+        hass.states.get("binary_sensor.home_eco_controller_warm_weather_shutdown").state
         == "on"
     )
     assert (
-        hass.states.get("binary_sensor.eco_controller_cold_weather_shutdown").state
+        hass.states.get("binary_sensor.home_eco_controller_cold_weather_shutdown").state
         == "off"
     )
 
@@ -413,8 +433,14 @@ async def test_wsd_sensors_not_created_when_absent(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get("binary_sensor.eco_controller_warm_weather_shutdown") is None
-    assert hass.states.get("binary_sensor.eco_controller_cold_weather_shutdown") is None
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_warm_weather_shutdown")
+        is None
+    )
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_cold_weather_shutdown")
+        is None
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -424,7 +450,7 @@ async def test_wsd_sensors_not_created_when_absent(
 
 async def test_dhw_enabled_sensor_on(hass, setup_integration):
     """DHW enabled sensor reflects dhwOn=True as on."""
-    state = hass.states.get("binary_sensor.eco_controller_dhw_enabled")
+    state = hass.states.get("binary_sensor.home_eco_controller_dhw_enabled")
     assert state is not None
     assert state.state == "on"
 
@@ -438,7 +464,9 @@ async def test_dhw_enabled_sensor_off(hass, setup_integration, mock_sensorlinx):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("binary_sensor.eco_controller_dhw_enabled").state == "off"
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_dhw_enabled").state == "off"
+    )
 
 
 async def test_dhw_enabled_not_created_when_absent(
@@ -459,7 +487,7 @@ async def test_dhw_enabled_not_created_when_absent(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get("binary_sensor.eco_controller_dhw_enabled") is None
+    assert hass.states.get("binary_sensor.home_eco_controller_dhw_enabled") is None
 
 
 # ---------------------------------------------------------------------------
@@ -468,13 +496,13 @@ async def test_dhw_enabled_not_created_when_absent(
 
 
 async def test_permanent_hd_sensor_created(hass, setup_integration):
-    state = hass.states.get("binary_sensor.eco_controller_permanent_heat_demand")
+    state = hass.states.get("binary_sensor.home_eco_controller_permanent_heat_demand")
     assert state is not None
     assert state.state == "off"
 
 
 async def test_permanent_cd_sensor_created(hass, setup_integration):
-    state = hass.states.get("binary_sensor.eco_controller_permanent_cool_demand")
+    state = hass.states.get("binary_sensor.home_eco_controller_permanent_cool_demand")
     assert state is not None
     assert state.state == "off"
 
@@ -488,7 +516,7 @@ async def test_permanent_hd_sensor_on(hass, setup_integration, mock_sensorlinx):
     await hass.async_block_till_done()
 
     assert (
-        hass.states.get("binary_sensor.eco_controller_permanent_heat_demand").state
+        hass.states.get("binary_sensor.home_eco_controller_permanent_heat_demand").state
         == "on"
     )
 
@@ -496,8 +524,8 @@ async def test_permanent_hd_sensor_on(hass, setup_integration, mock_sensorlinx):
 async def test_permanent_demand_is_diagnostic(hass, setup_integration):
     ent_reg = er.async_get(hass)
     for entity_id in [
-        "binary_sensor.eco_controller_permanent_heat_demand",
-        "binary_sensor.eco_controller_permanent_cool_demand",
+        "binary_sensor.home_eco_controller_permanent_heat_demand",
+        "binary_sensor.home_eco_controller_permanent_cool_demand",
     ]:
         entry = ent_reg.async_get(entity_id)
         assert entry is not None, f"{entity_id} not found"

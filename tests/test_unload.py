@@ -50,13 +50,15 @@ async def test_unload_entry_marks_entities_unavailable(hass, setup_integration):
 
     entry, _ = setup_integration
 
-    assert hass.states.get("sensor.eco_controller_demand").state != STATE_UNAVAILABLE
+    assert (
+        hass.states.get("sensor.home_eco_controller_demand").state != STATE_UNAVAILABLE
+    )
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
 
     # HA preserves states as unavailable after platform unload for state restoration
-    demand_state = hass.states.get("sensor.eco_controller_demand")
+    demand_state = hass.states.get("sensor.home_eco_controller_demand")
     assert demand_state is not None
     assert demand_state.state == STATE_UNAVAILABLE
 
@@ -110,13 +112,15 @@ async def test_sensors_available_after_reload(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get("sensor.eco_controller_demand").state != STATE_UNAVAILABLE
+    assert (
+        hass.states.get("sensor.home_eco_controller_demand").state != STATE_UNAVAILABLE
+    )
 
     # Reload the entry (same as pressing Reload in the UI)
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
 
-    state = hass.states.get("sensor.eco_controller_demand")
+    state = hass.states.get("sensor.home_eco_controller_demand")
     assert state is not None
     assert state.state != STATE_UNAVAILABLE
 

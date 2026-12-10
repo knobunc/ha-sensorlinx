@@ -11,11 +11,10 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, STATE_UNAVAILABLE
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pysensorlinx import InvalidCredentialsError
 
-from .conftest import FAKE_BUILDINGS, FAKE_DEVICES
+from .conftest import FAKE_BUILDINGS, FAKE_DEVICES, get_device
 from .conftest import ha_device_id as _ha_device_id
 
 # ---------------------------------------------------------------------------
@@ -95,8 +94,7 @@ async def test_entity_registry_populated_after_setup(hass, setup_integration):
 async def test_device_registry_populated_after_setup(hass, setup_integration):
     """Device is registered with correct identifiers, model, and manufacturer."""
     entry, _ = setup_integration
-    dev_reg = dr.async_get(hass)
-    device = dev_reg.async_get_device({("sensorlinx", "ABC123")})
+    device = get_device(hass, "ABC123")
 
     assert device is not None
     assert device.name == "ECO Controller"
@@ -122,9 +120,11 @@ async def test_entities_unavailable_when_coordinator_fails(
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("sensor.eco_controller_demand").state == STATE_UNAVAILABLE
     assert (
-        hass.states.get("binary_sensor.eco_controller_connected").state
+        hass.states.get("sensor.home_eco_controller_demand").state == STATE_UNAVAILABLE
+    )
+    assert (
+        hass.states.get("binary_sensor.home_eco_controller_connected").state
         == STATE_UNAVAILABLE
     )
 
@@ -146,7 +146,9 @@ async def test_entities_recover_after_coordinator_success(
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("sensor.eco_controller_demand").state != STATE_UNAVAILABLE
+    assert (
+        hass.states.get("sensor.home_eco_controller_demand").state != STATE_UNAVAILABLE
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -166,15 +168,13 @@ async def test_stale_cleanup_skipped_when_coordinator_fails(
     _, client = mock_sensorlinx
     entry, coordinator = setup_integration
 
-    dev_reg = dr.async_get(hass)
-
     # Simulate a total API failure (coordinator update fails)
     client.get_buildings.side_effect = RuntimeError("network down")
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
     # Device must still be registered — coordinator failure ≠ device removed
-    assert dev_reg.async_get_device({("sensorlinx", "ABC123")}) is not None
+    assert get_device(hass, "ABC123") is not None
 
 
 async def test_entity_removed_when_device_missing_from_data(
@@ -195,8 +195,8 @@ async def test_entity_removed_when_device_missing_from_data(
     await hass.async_block_till_done()
 
     # Entity has been removed entirely (not just marked unavailable)
-    assert hass.states.get("sensor.eco_controller_demand") is None
-    assert hass.states.get("binary_sensor.eco_controller_connected") is None
+    assert hass.states.get("sensor.home_eco_controller_demand") is None
+    assert hass.states.get("binary_sensor.home_eco_controller_connected") is None
 
 
 async def test_entity_available_returns_true_when_device_present(
@@ -204,7 +204,7 @@ async def test_entity_available_returns_true_when_device_present(
 ):
     """Entities report available when the device is in coordinator data."""
     entry, coordinator = setup_integration
-    state = hass.states.get("sensor.eco_controller_demand")
+    state = hass.states.get("sensor.home_eco_controller_demand")
     assert state is not None
     assert state.state != STATE_UNAVAILABLE
 
@@ -221,11 +221,10 @@ async def test_stale_device_removed_after_coordinator_update(
     _, client = mock_sensorlinx
     entry, coordinator = setup_integration
 
-    dev_reg = dr.async_get(hass)
     ent_reg = er.async_get(hass)
 
     # Confirm device exists before
-    assert dev_reg.async_get_device({("sensorlinx", "ABC123")}) is not None
+    assert get_device(hass, "ABC123") is not None
 
     # API returns no devices
     client.get_devices.return_value = []
@@ -233,7 +232,7 @@ async def test_stale_device_removed_after_coordinator_update(
     await hass.async_block_till_done()
 
     # Device and its entities should be gone from registries
-    assert dev_reg.async_get_device({("sensorlinx", "ABC123")}) is None
+    assert get_device(hass, "ABC123") is None
     entries = er.async_entries_for_config_entry(ent_reg, entry.entry_id)
     assert all(e.unique_id.startswith("ABC123") is False for e in entries)
 
@@ -273,23 +272,21 @@ async def test_device_reappears_after_stale_cleanup(
     _, client = mock_sensorlinx
     entry, coordinator = setup_integration
 
-    dev_reg = dr.async_get(hass)
-
     # Step 1: device disappears → stale cleanup fires
     client.get_devices.return_value = []
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert dev_reg.async_get_device({("sensorlinx", "ABC123")}) is None
-    assert hass.states.get("sensor.eco_controller_demand") is None
+    assert get_device(hass, "ABC123") is None
+    assert hass.states.get("sensor.home_eco_controller_demand") is None
 
     # Step 2: device comes back → coordinator listener adds new entities
     client.get_devices.return_value = FAKE_DEVICES
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert dev_reg.async_get_device({("sensorlinx", "ABC123")}) is not None
-    demand_state = hass.states.get("sensor.eco_controller_demand")
+    assert get_device(hass, "ABC123") is not None
+    demand_state = hass.states.get("sensor.home_eco_controller_demand")
     assert demand_state is not None
     assert demand_state.state != STATE_UNAVAILABLE
 
@@ -304,8 +301,7 @@ async def test_remove_config_entry_device_blocked_when_device_present(
 ):
     """Removing a device via the UI is blocked while it is still in the API."""
     entry, _ = setup_integration
-    dev_reg = dr.async_get(hass)
-    device = dev_reg.async_get_device({("sensorlinx", "ABC123")})
+    device = get_device(hass, "ABC123")
     assert device is not None
 
     from custom_components.sensorlinx import async_remove_config_entry_device
@@ -386,9 +382,8 @@ async def test_two_entries_are_independent(
     assert await hass.config_entries.async_setup(entry_b.entry_id)
     await hass.async_block_till_done()
 
-    dev_reg = dr.async_get(hass)
-    assert dev_reg.async_get_device({("sensorlinx", "AAA111")}) is not None
-    assert dev_reg.async_get_device({("sensorlinx", "BBB222")}) is not None
+    assert get_device(hass, "AAA111") is not None
+    assert get_device(hass, "BBB222") is not None
 
     ent_reg = er.async_get(hass)
     a_ids = {e.unique_id for e in er.async_entries_for_config_entry(ent_reg, "entry_a")}

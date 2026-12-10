@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- **Device sometimes created without a name or area** — the weather entity registered the controller with identifiers only. Platforms set up concurrently, so when weather happened to register first the device was named after the config entry and never received its building area (`suggested_area` only applies on creation). Weather now registers the same full device details as every other entity.
+
+### Changed
+- **CI tests against current Home Assistant** — the test job ran on Python 3.12, which can only install Home Assistant 2025.1, so breaking changes such as the 2026.12 device registry string check went undetected. Tests now run on Python 3.14 (Home Assistant 2026.10+), dependencies install from `requirements_test.txt`, and tests no longer use deprecated device registry lookups. Expected entity IDs now include the area prefix newer Home Assistant adds.
+
 ## [0.11.3] - 2026-12-10
 
 ### Fixed

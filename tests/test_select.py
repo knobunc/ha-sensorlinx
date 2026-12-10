@@ -9,13 +9,13 @@ from .conftest import CONF_DATA, FAKE_DEVICES
 
 
 async def test_priority_select_created(hass, setup_integration):
-    state = hass.states.get("select.eco_controller_demand_priority")
+    state = hass.states.get("select.home_eco_controller_demand_priority")
     assert state is not None
 
 
 async def test_priority_select_reads_heat(hass, setup_integration):
     """prior=0 → heat."""
-    state = hass.states.get("select.eco_controller_demand_priority")
+    state = hass.states.get("select.home_eco_controller_demand_priority")
     assert state.state == "heat"
 
 
@@ -27,7 +27,7 @@ async def test_priority_select_reads_cool(hass, setup_integration, mock_sensorli
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("select.eco_controller_demand_priority").state == "cool"
+    assert hass.states.get("select.home_eco_controller_demand_priority").state == "cool"
 
 
 async def test_priority_select_reads_auto(hass, setup_integration, mock_sensorlinx):
@@ -38,7 +38,7 @@ async def test_priority_select_reads_auto(hass, setup_integration, mock_sensorli
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("select.eco_controller_demand_priority").state == "auto"
+    assert hass.states.get("select.home_eco_controller_demand_priority").state == "auto"
 
 
 async def test_priority_select_option(hass, setup_integration, mock_sensorlinx):
@@ -47,7 +47,7 @@ async def test_priority_select_option(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "select",
         "select_option",
-        {"entity_id": "select.eco_controller_demand_priority", "option": "cool"},
+        {"entity_id": "select.home_eco_controller_demand_priority", "option": "cool"},
         blocking=True,
     )
 
@@ -58,7 +58,7 @@ async def test_priority_select_option(hass, setup_integration, mock_sensorlinx):
 
 async def test_priority_select_entity_category(hass, setup_integration):
     ent_reg = er.async_get(hass)
-    entry = ent_reg.async_get("select.eco_controller_demand_priority")
+    entry = ent_reg.async_get("select.home_eco_controller_demand_priority")
     assert entry is not None
     assert entry.entity_category == EntityCategory.CONFIG
 
@@ -89,4 +89,4 @@ async def test_priority_select_not_created_when_absent(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get("select.eco_controller_demand_priority") is None
+    assert hass.states.get("select.home_eco_controller_demand_priority") is None

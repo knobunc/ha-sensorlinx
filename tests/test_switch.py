@@ -21,7 +21,7 @@ from .conftest import CONF_DATA, FAKE_DEVICES
 
 
 async def test_dhw_switch_on(hass, setup_integration):
-    state = hass.states.get("switch.eco_controller_dhw_enabled")
+    state = hass.states.get("switch.home_eco_controller_dhw_enabled")
     assert state is not None
     assert state.state == "on"
 
@@ -34,7 +34,7 @@ async def test_dhw_switch_off(hass, setup_integration, mock_sensorlinx):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("switch.eco_controller_dhw_enabled").state == "off"
+    assert hass.states.get("switch.home_eco_controller_dhw_enabled").state == "off"
 
 
 async def test_dhw_switch_turn_on(hass, setup_integration, mock_sensorlinx):
@@ -43,7 +43,7 @@ async def test_dhw_switch_turn_on(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "switch",
         "turn_on",
-        {"entity_id": "switch.eco_controller_dhw_enabled"},
+        {"entity_id": "switch.home_eco_controller_dhw_enabled"},
         blocking=True,
     )
 
@@ -58,7 +58,7 @@ async def test_dhw_switch_turn_off(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "switch",
         "turn_off",
-        {"entity_id": "switch.eco_controller_dhw_enabled"},
+        {"entity_id": "switch.home_eco_controller_dhw_enabled"},
         blocking=True,
     )
 
@@ -84,7 +84,7 @@ async def test_dhw_switch_not_created_when_absent(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get("switch.eco_controller_dhw_enabled") is None
+    assert hass.states.get("switch.home_eco_controller_dhw_enabled") is None
 
 
 # ---------------------------------------------------------------------------
@@ -94,7 +94,7 @@ async def test_dhw_switch_not_created_when_absent(
 
 async def test_wwsd_switch_on(hass, setup_integration):
     """wwsd=80 (not sentinel 32) → on."""
-    state = hass.states.get("switch.eco_controller_warm_weather_shutdown")
+    state = hass.states.get("switch.home_eco_controller_warm_weather_shutdown")
     assert state is not None
     assert state.state == "on"
 
@@ -107,7 +107,10 @@ async def test_wwsd_switch_off_at_sentinel(hass, setup_integration, mock_sensorl
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("switch.eco_controller_warm_weather_shutdown").state == "off"
+    assert (
+        hass.states.get("switch.home_eco_controller_warm_weather_shutdown").state
+        == "off"
+    )
 
 
 async def test_wwsd_switch_turn_off(hass, setup_integration, mock_sensorlinx):
@@ -116,7 +119,7 @@ async def test_wwsd_switch_turn_off(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "switch",
         "turn_off",
-        {"entity_id": "switch.eco_controller_warm_weather_shutdown"},
+        {"entity_id": "switch.home_eco_controller_warm_weather_shutdown"},
         blocking=True,
     )
 
@@ -130,7 +133,7 @@ async def test_wwsd_switch_turn_on(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "switch",
         "turn_on",
-        {"entity_id": "switch.eco_controller_warm_weather_shutdown"},
+        {"entity_id": "switch.home_eco_controller_warm_weather_shutdown"},
         blocking=True,
     )
 
@@ -147,7 +150,7 @@ async def test_wwsd_switch_turn_on(hass, setup_integration, mock_sensorlinx):
 
 async def test_hot_outdoor_reset_switch_on(hass, setup_integration):
     """dot=45 (not sentinel -41) → on."""
-    state = hass.states.get("switch.eco_controller_hot_outdoor_reset")
+    state = hass.states.get("switch.home_eco_controller_hot_outdoor_reset")
     assert state is not None
     assert state.state == "on"
 
@@ -162,7 +165,9 @@ async def test_hot_outdoor_reset_switch_off_at_sentinel(
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("switch.eco_controller_hot_outdoor_reset").state == "off"
+    assert (
+        hass.states.get("switch.home_eco_controller_hot_outdoor_reset").state == "off"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -172,7 +177,7 @@ async def test_hot_outdoor_reset_switch_off_at_sentinel(
 
 async def test_cwsd_switch_on(hass, setup_integration):
     """cwsd=75 (not sentinel 32) → on."""
-    state = hass.states.get("switch.eco_controller_cold_weather_shutdown")
+    state = hass.states.get("switch.home_eco_controller_cold_weather_shutdown")
     assert state is not None
     assert state.state == "on"
 
@@ -184,7 +189,7 @@ async def test_cwsd_switch_on(hass, setup_integration):
 
 async def test_cold_outdoor_reset_switch_on(hass, setup_integration):
     """cdot=90 (not sentinel -41) → on."""
-    state = hass.states.get("switch.eco_controller_cold_outdoor_reset")
+    state = hass.states.get("switch.home_eco_controller_cold_outdoor_reset")
     assert state is not None
     assert state.state == "on"
 
@@ -198,11 +203,11 @@ async def test_switch_entity_category_is_config(hass, setup_integration):
     ent_reg = er.async_get(hass)
 
     for entity_id in [
-        "switch.eco_controller_dhw_enabled",
-        "switch.eco_controller_warm_weather_shutdown",
-        "switch.eco_controller_hot_outdoor_reset",
-        "switch.eco_controller_cold_weather_shutdown",
-        "switch.eco_controller_cold_outdoor_reset",
+        "switch.home_eco_controller_dhw_enabled",
+        "switch.home_eco_controller_warm_weather_shutdown",
+        "switch.home_eco_controller_hot_outdoor_reset",
+        "switch.home_eco_controller_cold_weather_shutdown",
+        "switch.home_eco_controller_cold_outdoor_reset",
     ]:
         entry = ent_reg.async_get(entity_id)
         assert entry is not None, f"{entity_id} not found"
@@ -237,7 +242,7 @@ async def test_is_on_returns_none_when_device_gone(hass, setup_integration):
 
 async def test_permanent_hd_off(hass, setup_integration):
     """permHD=False → off."""
-    state = hass.states.get("switch.eco_controller_permanent_heat_demand")
+    state = hass.states.get("switch.home_eco_controller_permanent_heat_demand")
     assert state is not None
     assert state.state == "off"
 
@@ -250,7 +255,10 @@ async def test_permanent_hd_on(hass, setup_integration, mock_sensorlinx):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    assert hass.states.get("switch.eco_controller_permanent_heat_demand").state == "on"
+    assert (
+        hass.states.get("switch.home_eco_controller_permanent_heat_demand").state
+        == "on"
+    )
 
 
 async def test_permanent_hd_turn_on(hass, setup_integration, mock_sensorlinx):
@@ -259,7 +267,7 @@ async def test_permanent_hd_turn_on(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "switch",
         "turn_on",
-        {"entity_id": "switch.eco_controller_permanent_heat_demand"},
+        {"entity_id": "switch.home_eco_controller_permanent_heat_demand"},
         blocking=True,
     )
 
@@ -274,7 +282,7 @@ async def test_permanent_hd_turn_off(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "switch",
         "turn_off",
-        {"entity_id": "switch.eco_controller_permanent_heat_demand"},
+        {"entity_id": "switch.home_eco_controller_permanent_heat_demand"},
         blocking=True,
     )
 
@@ -285,7 +293,7 @@ async def test_permanent_hd_turn_off(hass, setup_integration, mock_sensorlinx):
 
 async def test_permanent_cd_off(hass, setup_integration):
     """permCD=False → off."""
-    state = hass.states.get("switch.eco_controller_permanent_cool_demand")
+    state = hass.states.get("switch.home_eco_controller_permanent_cool_demand")
     assert state is not None
     assert state.state == "off"
 
@@ -296,7 +304,7 @@ async def test_permanent_cd_turn_on(hass, setup_integration, mock_sensorlinx):
     await hass.services.async_call(
         "switch",
         "turn_on",
-        {"entity_id": "switch.eco_controller_permanent_cool_demand"},
+        {"entity_id": "switch.home_eco_controller_permanent_cool_demand"},
         blocking=True,
     )
 
@@ -312,13 +320,13 @@ async def test_permanent_cd_turn_on(hass, setup_integration, mock_sensorlinx):
 
 async def test_all_switches_created(hass, setup_integration):
     expected = [
-        "switch.eco_controller_dhw_enabled",
-        "switch.eco_controller_warm_weather_shutdown",
-        "switch.eco_controller_hot_outdoor_reset",
-        "switch.eco_controller_cold_weather_shutdown",
-        "switch.eco_controller_cold_outdoor_reset",
-        "switch.eco_controller_permanent_heat_demand",
-        "switch.eco_controller_permanent_cool_demand",
+        "switch.home_eco_controller_dhw_enabled",
+        "switch.home_eco_controller_warm_weather_shutdown",
+        "switch.home_eco_controller_hot_outdoor_reset",
+        "switch.home_eco_controller_cold_weather_shutdown",
+        "switch.home_eco_controller_cold_outdoor_reset",
+        "switch.home_eco_controller_permanent_heat_demand",
+        "switch.home_eco_controller_permanent_cool_demand",
     ]
     for entity_id in expected:
         state = hass.states.get(entity_id)
