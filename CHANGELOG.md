@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.11.3] - 2026-12-10
+
+### Fixed
+- **Entities not created on Home Assistant 2026.12+** — the SensorLinx API returns `firmVer` as a number (e.g. `1.32`), and HA now rejects non-string device registry fields (`Device registry field sw_version must be a string, got float`), so no devices or entities were added. `sw_version`, `model`, and `name` are now coerced to strings.
+
 ## [0.11.2] - 2026-06-19
 
 ### Added
